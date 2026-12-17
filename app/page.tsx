@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Briefcase, Buildings, Check, FilmSlate, HouseLine, ImageSquare, Play, Sparkle, UploadSimple } from "@phosphor-icons/react/dist/ssr";
 import { RoomGenerator } from "@/components/generator/room-generator";
 import { ComparisonSlider } from "@/components/examples/comparison-slider";
+import { MakeoverVideo } from "@/components/examples/makeover-video";
 import { CheckoutButton } from "@/components/pricing/checkout-button";
 import { StructuredData } from "@/components/structured-data";
 import { publicPageMetadata } from "@/lib/seo";
@@ -19,7 +20,7 @@ type Plan = { name: "Starter" | "Pro" | "Credit Pack"; price: string; note: stri
 const plans: readonly Plan[] = [
   { name: "Starter", price: "$9.99", note: "per month", features: ["20 videos per month", "5-second HD video", "No watermark", "Personal use only"] },
   { name: "Pro", price: "$24.99", note: "per month", features: ["60 videos per month", "5-second HD video", "No watermark", "Commercial license", "Priority queue"], featured: true },
-  { name: "Credit Pack", price: "$19.99", note: "one-time", features: ["30 video credits", "5-second HD video", "Valid for one year", "No subscription"] },
+  { name: "Credit Pack", price: "$19.99", note: "one-time", features: ["30 videos", "5-second HD video", "No watermark", "Valid for one year"] },
 ];
 
 export default function HomePage() {
@@ -34,9 +35,12 @@ export default function HomePage() {
               AI Room Design Generator <span className="text-[var(--muted)]">— Before &amp; After Video</span>
             </h1>
           </div>
-          <p className="hidden max-w-sm text-sm font-medium leading-6 text-[var(--muted)] sm:block lg:pb-1">
-            Upload one room photo. Watch it transform into your chosen style in a smooth 5-second video.
-          </p>
+          <MakeoverVideo
+            src="/videos/living-japandi.mp4"
+            poster="/samples/living-after.jpg"
+            title="Japandi living room"
+            label="Watch a room makeover"
+          />
         </div>
         <div className="hero-enter-delay"><RoomGenerator /></div>
         <p className="mt-3 max-w-4xl text-sm leading-6 text-[var(--muted)]">
@@ -90,7 +94,10 @@ export default function HomePage() {
             );})}
           </ol>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <p className="mt-8 text-sm leading-6 text-[var(--muted)]">
+          Planning a remodel? Explore <Link href="/bathroom-design" className="font-semibold text-[var(--accent)] underline underline-offset-4">AI bathroom design from a photo</Link>.
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[{ icon: HouseLine, text: "Home redesign" }, { icon: Briefcase, text: "Client proposals" }, { icon: Buildings, text: "Property listings" }, { icon: Sparkle, text: "Style exploration" }].map((use) => (
             <div key={use.text} className="flex items-center gap-3 rounded-xl border border-[var(--line)] px-4 py-4 text-sm font-bold"><use.icon size={21} className="text-[var(--accent)]" weight="bold" />{use.text}</div>
           ))}
@@ -98,7 +105,7 @@ export default function HomePage() {
       </section>
 
       <section id="pricing" className="shell py-20 md:py-28">
-        <div className="max-w-2xl"><h2 className="text-4xl md:text-6xl">Choose credits for your next redesign.</h2><p className="mt-5 text-lg leading-8 text-[var(--muted)]">Every real generation is five seconds. Commercial rights are reserved for Pro.</p></div>
+        <div className="max-w-2xl"><h2 className="text-4xl md:text-6xl">Choose credits for your next redesign.</h2><p className="mt-5 text-lg leading-8 text-[var(--muted)]">One credit creates one 5-second HD video without a watermark. Pro includes commercial use.</p></div>
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {plans.map((plan) => (
             <article key={plan.name} className={`surface relative flex flex-col p-6 ${plan.featured ? "soft-shadow border-[var(--accent)] lg:-translate-y-4" : ""}`}>
@@ -115,7 +122,6 @@ export default function HomePage() {
             </article>
           ))}
         </div>
-        <p className="mt-7 text-center text-sm font-semibold text-[var(--muted)]">Upgrade to remove watermark + unlock HD + commercial license</p>
         <p className="mt-4 text-center text-sm leading-6 text-[var(--muted)]">Need practical tips first? Read our <Link href="/blog" className="font-bold text-[var(--accent)] underline">AI room design guides</Link>, including <Link href="/blog/ai-room-design" className="font-bold text-[var(--accent)] underline">AI room design: a practical guide</Link>, <Link href="/blog/ai-room-design-from-photo" className="font-bold text-[var(--accent)] underline">how to create an AI room design from a photo</Link>, and <Link href="/blog/interior-design-ai-video" className="font-bold text-[var(--accent)] underline">interior design AI video for client presentations</Link>. You can also <Link href="/pricing" className="font-bold text-[var(--accent)] underline">see all plans and pricing</Link>.</p>
       </section>
 

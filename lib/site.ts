@@ -94,7 +94,7 @@ export const faqs = [
   {
     question: "Can interior designers use RoomFacelift?",
     answer:
-      "Yes. Interior designers can use transformation videos to compare directions and explain concepts. Commercial usage is available on eligible plans; Starter and free exports are limited to personal use.",
+      "Yes. Interior designers can use transformation videos to compare directions and explain concepts. Pro includes commercial use for client projects. Starter and Credit Pack are for personal use.",
   },
   {
     question: "What room types are supported?",
@@ -109,12 +109,12 @@ export const faqs = [
   {
     question: "Can I download my room transformation?",
     answer:
-      "Yes. Completed transformations can be downloaded from the private result page. Free previews include a baked-in watermark; eligible paid exports remove it and unlock HD.",
+      "Yes. Completed transformations can be downloaded from the private result page. Paid generations are delivered in HD without a watermark.",
   },
   {
     question: "Can I use generated videos commercially?",
     answer:
-      "Commercial usage is included only with an eligible plan such as Pro. Free, Starter, and credit-pack-only outputs are for personal use unless a separate agreement says otherwise.",
+      "Pro includes commercial use. Starter and Credit Pack are for personal use unless a separate agreement says otherwise.",
   },
   {
     question: "What photos create the best results?",
