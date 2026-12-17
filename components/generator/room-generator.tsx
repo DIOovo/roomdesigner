@@ -30,11 +30,22 @@ type JobResponse = {
 type ReuseResponse = { roomType?: string; style?: string; designScope?: string; error?: string };
 type UploadResponse = { path: string; signedUrl: string; imageUrl?: string; error?: string; requiresAuth?: boolean; requiresUpgrade?: boolean };
 
-export function RoomGenerator({ surface = "home" }: { surface?: "home" | "bathroom_design" }) {
+type SamplePhoto = { name: string; src: string };
+
+type RoomGeneratorProps = {
+  surface?: "home" | "bathroom_design";
+  fixedRoomType?: (typeof roomTypes)[number];
+  samplePhotos?: readonly [SamplePhoto, ...SamplePhoto[]];
+};
+
+export function RoomGenerator({ surface = "home", fixedRoomType, samplePhotos = samples }: RoomGeneratorProps) {
+  const returnPath = surface === "bathroom_design" ? "/bathroom-design#bathroom-generator" : "/#generator";
+  const loginHref = `/login?next=${encodeURIComponent(returnPath)}`;
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string>(samples[0].src);
-  const [room, setRoom] = useState<(typeof roomTypes)[number]>("Living Room");
+  const [preview, setPreview] = useState<string>(samplePhotos[0].src);
+  const [selectedRoom, setRoom] = useState<(typeof roomTypes)[number]>("Living Room");
+  const room = fixedRoomType ?? selectedRoom;
   const [style, setStyle] = useState("Japandi");
   const [designScope, setDesignScope] = useState<DesignScope>("keep-layout");
   const [status, setStatus] = useState<Status>("idle");
@@ -56,9 +67,10 @@ export function RoomGenerator({ surface = "home" }: { surface?: "home" | "bathro
   }, []);
 
   useEffect(() => {
+    if (fixedRoomType) return;
     const id = new URLSearchParams(window.location.search).get("reuse");
     if (id) setReuseId(id);
-  }, []);
+  }, [fixedRoomType]);
 
   useEffect(() => {
     if (!reuseId) return;
@@ -104,7 +116,7 @@ export function RoomGenerator({ surface = "home" }: { surface?: "home" | "bathro
     trackGenerateClick({ roomType: room, style, scope: designScope, surface });
     if (entitlements && !entitlements.authenticated && entitlements.totalCreditsRemaining <= 0) {
       track("login_required", { source: "generator" });
-      window.location.assign("/login?next=%2F%23generator");
+      window.location.assign(loginHref);
       return;
     }
     generate();
@@ -247,15 +259,15 @@ export function RoomGenerator({ surface = "home" }: { surface?: "home" | "bathro
           <UploadSimple size={17} weight="bold" /> {file ? "Replace photo" : "Upload or drop a room photo"}
           <span className="font-normal text-[var(--muted)]">PNG/JPG · 10MB max</span>
         </button>
-        <div className="mt-4 grid grid-cols-[auto_repeat(4,minmax(0,1fr))] items-center gap-2.5">
-          <span className="pr-1 text-xs font-semibold text-[var(--muted)]">Try a sample</span>
-          {samples.map((sample) => (
+        <div className="mt-4 flex items-center gap-2.5">
+          <span className="shrink-0 pr-1 text-xs font-semibold text-[var(--muted)]">Try a sample</span>
+          {samplePhotos.map((sample) => (
             <button
               type="button"
               key={sample.src}
               onClick={() => { setFile(null); setPreview(sample.src); setStatus("idle"); track("sample_selected", { sample: sample.name }); }}
               aria-label={`Try ${sample.name} sample`}
-              className={`focus-ring relative aspect-[16/9] overflow-hidden rounded-md ${preview === sample.src && !file ? "ring-1 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg)]" : "opacity-60 hover:opacity-100"}`}
+              className={`focus-ring relative aspect-[16/9] w-full min-w-0 max-w-32 overflow-hidden rounded-md ${preview === sample.src && !file ? "ring-1 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg)]" : "opacity-60 hover:opacity-100"}`}
             >
               <Image src={sample.src} alt="" fill className="object-cover" sizes="64px" />
             </button>
@@ -265,11 +277,17 @@ export function RoomGenerator({ surface = "home" }: { surface?: "home" | "bathro
 
       <section aria-label="Room design settings" className="mt-10 min-w-0 border-t border-[var(--line)] pt-9 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
         <div className="grid gap-3 sm:grid-cols-[1fr_15rem] sm:items-center">
-          <div><p className="text-sm font-semibold text-[var(--ink)]">Room type</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">Choose the space you want to transform.</p></div>
-          <label className="sr-only" htmlFor="room-type">Room type</label>
-          <select id="room-type" value={room} onChange={(event) => { const roomType = event.target.value as typeof room; setRoom(roomType); trackRoomTypeSelected(roomType); }} className="focus-ring h-12 w-full rounded-lg border border-[var(--line)] bg-[color:var(--surface)]/70 px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--muted)]">
-              {roomTypes.map((item) => <option key={item}>{item}</option>)}
-          </select>
+          <div><p className="text-sm font-semibold text-[var(--ink)]">Room type</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">{fixedRoomType ? "This tool is set up for bathroom photos." : "Choose the space you want to transform."}</p></div>
+          {fixedRoomType ? (
+            <p className="flex h-12 items-center rounded-lg border border-[var(--line)] bg-[var(--surface-2)] px-4 text-sm font-semibold text-[var(--ink)]">{fixedRoomType}</p>
+          ) : (
+            <div>
+              <label className="sr-only" htmlFor="room-type">Room type</label>
+              <select id="room-type" value={room} onChange={(event) => { const roomType = event.target.value as typeof room; setRoom(roomType); trackRoomTypeSelected(roomType); }} className="focus-ring h-12 w-full rounded-lg border border-[var(--line)] bg-[color:var(--surface)]/70 px-4 text-sm font-semibold text-[var(--ink)] hover:border-[var(--muted)]">
+                {roomTypes.map((item) => <option key={item}>{item}</option>)}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="mt-5 border-t border-[var(--line)] pt-5">
@@ -331,7 +349,7 @@ export function RoomGenerator({ surface = "home" }: { surface?: "home" | "bathro
               <div className="flex-1">
                 <p className="font-semibold">{message}</p>
                 {status === "queued" || status === "processing" ? <GenerationSteps stage={stage} /> : null}
-                {status === "auth" ? <Link href="/login?next=%2F%23generator" className="mt-2 inline-block font-bold text-[var(--accent)] underline">Continue with email</Link> : null}
+                {status === "auth" ? <Link href={loginHref} className="mt-2 inline-block font-bold text-[var(--accent)] underline">Continue with email</Link> : null}
                 {status === "upgrade" ? <Link href="/#pricing" className="mt-2 inline-block font-bold text-[var(--accent)] underline">View plans</Link> : null}
                 {status === "error" ? <button type="button" onClick={() => { trackGenerateClick({ roomType: room, style, scope: designScope, surface }); void generate(); }} className="focus-ring mt-2 font-bold text-[var(--accent)] underline">Try again</button> : null}
               </div>

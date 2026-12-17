@@ -49,8 +49,25 @@ test("public product branding uses RoomFacelift", async () => {
 
 test("sitemap includes public routes and excludes private routes", async () => {
   const source = await read("app/sitemap.ts");
-  for (const route of ["/about", "/contact", "/privacy", "/terms", "/refund", "/acceptable-use", "/pricing", "/blog"]) assert.match(source, new RegExp(route.replace("/", "\\/")));
+  for (const route of ["/about", "/contact", "/privacy", "/terms", "/refund", "/acceptable-use", "/pricing", "/bathroom-design", "/blog"]) assert.match(source, new RegExp(route.replace("/", "\\/")));
   for (const route of ["/login", "/signup", "/account", "/result", "/api"]) assert.doesNotMatch(source, new RegExp(route.replace("/", "\\/")));
+});
+
+test("bathroom landing page uses the paid generator and bundled examples", async () => {
+  const [home, bathroom, generator, pricing] = await Promise.all([
+    "app/page.tsx",
+    "app/bathroom-design/page.tsx",
+    "components/generator/room-generator.tsx",
+    "app/pricing/page.tsx",
+  ].map(read));
+  assert.match(home, /href="\/bathroom-design"/);
+  assert.match(bathroom, /<RoomGenerator surface="bathroom_design" fixedRoomType="Bathroom"/);
+  assert.match(generator, /const room = fixedRoomType \?\? selectedRoom/);
+  assert.match(bathroom, /purchased credit/);
+  assert.doesNotMatch([home, bathroom, pricing, ...faqs.map((faq) => faq.answer)].join("\n"), /upgrade to remove watermark|first preview (?:is )?free|free previews include/i);
+  const media = [...bathroom.matchAll(/"(\/(?:samples|videos)\/[^"]+\.(?:jpg|mp4))"/g)];
+  assert.equal(media.length, 6);
+  await Promise.all(media.map(([, asset]) => access(new URL(`../public${asset}`, import.meta.url))));
 });
 
 test("private pages are noindex and public metadata uses the production origin", async () => {
