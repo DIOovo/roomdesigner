@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ad-slot";
 import { DownloadLink } from "@/components/result/download-link";
+import { ResultShoppingRecommendations } from "@/components/result/shopping-recommendations";
 import { resolveInputFrame } from "@/lib/assets/frame-assets";
 import { resolveStoredAsset } from "@/lib/assets/generated-assets";
 import { canAccessJob, getViewerIdentity } from "@/lib/generation/access";
@@ -14,8 +15,9 @@ import type { GenerationJob } from "@/lib/generation/types";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { siteConfig } from "@/lib/site";
 import { privatePageRobots } from "@/lib/seo";
+import { getShoppingRecommendations } from "@/lib/shopping/bathroom-recommendations";
 
-type ResultView = { id: string; roomType: string; style: string; firstFrame: string; lastFrame: string; videoUrl: string; isWatermarked: boolean; commercialLicense: boolean };
+type ResultView = { id: string; creditSource: GenerationJob["credit_source"]; roomType: string; style: string; firstFrame: string; lastFrame: string; videoUrl: string; isWatermarked: boolean; commercialLicense: boolean };
 
 async function getResult(id: string): Promise<ResultView | null> {
   if (id === "demo") return demoResult(id);
@@ -23,7 +25,7 @@ async function getResult(id: string): Promise<ResultView | null> {
   if (!admin) {
     const store = await cookies();
     const claims = readMockJobToken(store.get(MOCK_JOB_COOKIE)?.value);
-    return claims?.id === id ? { id, roomType: claims.roomType, style: claims.style, firstFrame: claims.firstFrame, lastFrame: claims.lastFrame, videoUrl: "/videos/living-japandi-watermarked.mp4", isWatermarked: true, commercialLicense: false } : null;
+    return claims?.id === id ? { id, creditSource: null, roomType: claims.roomType, style: claims.style, firstFrame: claims.firstFrame, lastFrame: claims.lastFrame, videoUrl: "/videos/living-japandi-watermarked.mp4", isWatermarked: true, commercialLicense: false } : null;
   }
   const viewer = await getViewerIdentity();
   const query = await admin.from("generation_jobs").select("*").eq("id", id).maybeSingle();
@@ -34,7 +36,7 @@ async function getResult(id: string): Promise<ResultView | null> {
   const asset = playableAssetReference(job);
   const videoUrl = await resolveStoredAsset(admin, asset.path, asset.fallbackUrl);
   if (!firstFrame || !lastFrame || !videoUrl) return null;
-  return { id, roomType: job.room_type, style: job.style, firstFrame, lastFrame, videoUrl, isWatermarked: job.is_watermarked, commercialLicense: job.commercial_license };
+  return { id, creditSource: job.user_id ? job.credit_source : null, roomType: job.room_type, style: job.style, firstFrame, lastFrame, videoUrl, isWatermarked: job.is_watermarked, commercialLicense: job.commercial_license };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -63,10 +65,11 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         </div>
         <p className="mt-4 text-sm text-[var(--muted)]">Saved to My designs. <Link href="/my-designs" className="font-black text-[var(--accent)]">View all designs →</Link></p>
         <p className="mt-4 text-sm text-[var(--muted)]">{result.isWatermarked ? "Free exports include a baked-in RoomFacelift watermark." : `This paid generation is watermark-free${result.commercialLicense ? " and includes commercial usage rights" : " for personal use"}.`} Provider URLs remain protected.</p>
+        <ResultShoppingRecommendations items={getShoppingRecommendations(result)} />
         <AdSlot label="Result page advertisement" />
       </div>
     </main>
   );
 }
 
-function demoResult(id: string): ResultView { return { id, roomType: "Living Room", style: "Japandi", firstFrame: "/samples/living-before.jpg", lastFrame: "/samples/living-after.jpg", videoUrl: "/videos/living-japandi-watermarked.mp4", isWatermarked: true, commercialLicense: false }; }
+function demoResult(id: string): ResultView { return { id, creditSource: null, roomType: "Living Room", style: "Japandi", firstFrame: "/samples/living-before.jpg", lastFrame: "/samples/living-after.jpg", videoUrl: "/videos/living-japandi-watermarked.mp4", isWatermarked: true, commercialLicense: false }; }
