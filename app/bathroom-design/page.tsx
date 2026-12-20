@@ -116,7 +116,11 @@ export default function BathroomDesignPage() {
 
       <section className="shell grid gap-6 py-14 md:grid-cols-[.85fr_1.15fr] md:py-20">
         <h2 className="text-4xl md:text-5xl">Redesign a small bathroom</h2>
-        <p className="max-w-2xl text-base leading-7 text-[var(--muted)]">Start with Keep layout if your tub, toilet, and plumbing will stay in place. Compare a floating vanity with the one you have, try lighter tile on the walls, or see how a clear shower panel changes the view from the doorway.</p>
+        <div className="max-w-2xl space-y-4 text-base leading-7 text-[var(--muted)]">
+          <p>Use Keep layout to explore a finish update when the tub, toilet, and plumbing need to stay put. Take the photo from the doorway at chest height and include the floor, window, and visible fixtures so you have a consistent view to compare.</p>
+          <p>Look at the vanity, tile, and lighting separately when you review the result. In the guest bathroom concept, warmer wood and softer lighting change the look around the existing tub and back window. The apartment concept uses a wall-mounted vanity to open up the floor visually while keeping the shower and toilet in the same positions.</p>
+          <p>Check the original photo against the final frame to see whether the layout carried through. Before picking a floating vanity, ask your contractor to verify the existing drain location, wall support, and clearance at the door.</p>
+        </div>
       </section>
 
       <section id="faq" className="border-t border-[var(--line)] bg-[color:var(--surface)]/35 py-14 md:py-20" aria-labelledby="bathroom-faq-title">
