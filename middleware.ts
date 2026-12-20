@@ -20,4 +20,15 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4)$).*)"] };
+// Public pages are static. Session refresh runs only where the server reads account data.
+export const config = {
+  matcher: [
+    "/account/:path*",
+    "/my-designs/:path*",
+    "/result/:path*",
+    "/login/:path*",
+    "/signup/:path*",
+    "/api/:path*",
+    "/auth/:path*",
+  ],
+};

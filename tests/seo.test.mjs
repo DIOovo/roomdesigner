@@ -150,6 +150,9 @@ test("the English generator uses all 15 stable style values as its visible label
   assert.equal(styles.length, 15);
   assert.deepEqual(styles.map((style) => style.name), expectedNames);
   assert.deepEqual(styles.map((style) => style.image), expectedImages);
+  assert.equal(new Set(styles.map((style) => style.thumbnail)).size, 15);
+  await Promise.all(styles.map(({ thumbnail }) => access(new URL(`../public${thumbnail}`, import.meta.url))));
+  assert.match(generator, /src=\{item\.thumbnail\}/);
   assert.doesNotMatch(`${styleSource}\n${generator}`, chineseLabels);
   assert.match(generator, /setStyle\(item\.name\)/);
   assert.match(generator, />\{item\.name\}<\/span>/);

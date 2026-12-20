@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { track, trackEvent } from "@/lib/analytics/events";
 import { isPaymentsLive } from "@/lib/payments/availability";
+import { loadEntitlements } from "@/lib/entitlements/client";
 
 export function CheckoutButton({ plan, children, featured = false }: { plan: "starter" | "pro" | "credits"; children: React.ReactNode; featured?: boolean }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export function CheckoutButton({ plan, children, featured = false }: { plan: "st
 
   useEffect(() => {
     if (!paymentsLive) return;
-    fetch("/api/entitlements", { cache: "no-store" }).then((response) => response.json()).then((data: { authenticated?: boolean }) => setAuthenticated(Boolean(data.authenticated))).catch(() => setAuthenticated(false));
+    loadEntitlements().then((data) => setAuthenticated(data.authenticated)).catch(() => setAuthenticated(false));
   }, [paymentsLive]);
 
   useEffect(() => {
