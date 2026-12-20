@@ -26,7 +26,11 @@ export const posts = [
     intro: "One clear room photo is enough to explore new materials, furniture layouts, and interior styles with AI.",
     sections: [
       { title: "What you need before you begin", body: "Use a JPG or PNG under 10MB. A phone photo is suitable when it is sharp, level, well lit, and wide enough to show the walls, floor, openings, and main furniture." },
-      { title: "Frame the whole room", body: "Stand near a corner or doorway and include the main walls, floor, and windows. Wide coverage helps preserve the architecture and camera perspective in the redesign." },
+      {
+        title: "Frame the whole room",
+        body: "Stand near a corner or doorway and include the main walls, floor, and windows. Wide coverage helps preserve the architecture and camera perspective in the redesign.",
+        link: { href: "/bathroom-design#bathroom-examples", label: "See before-and-after bathroom designs from a single photo" },
+      },
       { title: "Choose one clear style", body: "A focused direction such as Japandi, Scandinavian, or Art Deco is more reliable than combining several unrelated styles. Generate alternatives separately and compare them." },
       { title: "Generate the before and after transition", body: "RoomFacelift first prepares a redesigned after frame. It then generates a short video between the uploaded photo and that new frame, making the relationship between the two views visible." },
       { title: "Review continuity, not only beauty", body: "Check windows, doors, floor lines, and major furniture placement. A strong result should feel like the same room after a redesign, not a different property." },

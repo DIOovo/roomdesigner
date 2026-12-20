@@ -26,7 +26,15 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <Link href="/#generator" className="focus-ring mt-7 inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-black text-[var(--on-accent)]">Try RoomFacelift <ArrowRight size={18} weight="bold" /></Link>
         <AdSlot />
         <div className="mt-12 grid gap-12">
-          {post.sections.map((section) => <section key={section.title}><h2 className="text-3xl font-black tracking-[-0.04em]">{section.title}</h2><p className="mt-4 text-lg leading-8 text-[var(--muted)]">{section.body}</p></section>)}
+          {post.sections.map((section) => (
+            <section key={section.title}>
+              <h2 className="text-3xl font-black tracking-[-0.04em]">{section.title}</h2>
+              <p className="mt-4 text-lg leading-8 text-[var(--muted)]">{section.body}</p>
+              {"link" in section ? (
+                <Link href={section.link.href} className="mt-3 inline-block font-bold text-[var(--accent)] underline underline-offset-4">{section.link.label}</Link>
+              ) : null}
+            </section>
+          ))}
         </div>
         <p className="mt-12 text-lg leading-8 text-[var(--muted)]">
           Ready to explore a direction for your space? You can <Link href="/#generator" className="font-bold text-[var(--accent)] underline">create your own AI room design video</Link>, or <Link href="/pricing" className="font-bold text-[var(--accent)] underline">see plans and pricing</Link> before you begin.
