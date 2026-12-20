@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import type { RoomFaceliftPlan, UserEntitlements } from "@/lib/entitlements/types";
+import type { RoomFaceliftPlan } from "@/lib/entitlements/types";
+import { loadEntitlements } from "@/lib/entitlements/client";
 import { readApiResponse } from "@/lib/http/client-response";
 
 type HeaderAccountState = {
@@ -25,7 +26,7 @@ export function HeaderAccount() {
           return;
         }
         try {
-          const entitlements = await readApiResponse<UserEntitlements>(await fetch("/api/entitlements", { cache: "no-store" }), "Account could not be loaded.");
+          const entitlements = await loadEntitlements();
           if (!cancelled) setAccount({ email: me.email, plan: entitlements.plan });
         } catch {
           if (!cancelled) setAccount({ email: me.email, plan: null });

@@ -8,6 +8,7 @@ import { roomTypes, samples, styles } from "@/lib/site";
 import { track, trackEvent } from "@/lib/analytics/events";
 import { trackGenerateClick, trackGenerationCompleted, trackGenerationFailed, trackGenerationStarted, trackRoomTypeSelected, trackStyleSelected } from "@/lib/analytics/generator-events";
 import type { CreditSource, RoomFaceliftPlan, UserEntitlements } from "@/lib/entitlements/types";
+import { loadEntitlements } from "@/lib/entitlements/client";
 import { isDesignScope, type DesignScope } from "@/lib/generation/design-scope";
 import { ApiResponseError, readApiResponse } from "@/lib/http/client-response";
 import { resolveRoomImageContentType } from "@/lib/assets/input-upload-validation";
@@ -62,7 +63,7 @@ export function RoomGenerator({ surface = "home", fixedRoomType, samplePhotos = 
   const selectedStyleLabel = styles.find((item) => item.name === style)?.name ?? style;
 
   useEffect(() => {
-    fetch("/api/entitlements", { cache: "no-store" }).then((response) => readApiResponse<UserEntitlements>(response, "Credits could not be loaded.")).then(setEntitlements).catch(() => undefined);
+    loadEntitlements().then(setEntitlements).catch(() => undefined);
     return () => pollController.current?.abort();
   }, []);
 
@@ -236,7 +237,7 @@ export function RoomGenerator({ surface = "home", fixedRoomType, samplePhotos = 
     <div className="grid min-w-0 lg:grid-cols-[minmax(0,.96fr)_minmax(500px,1.04fr)] lg:items-start">
       <section aria-label="Room photo" className="min-w-0 lg:sticky lg:top-24 lg:pr-12">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] bg-[var(--surface-2)] shadow-[0_20px_60px_rgba(24,43,34,.12)] sm:aspect-[16/10] lg:aspect-[4/3]">
-          <Image src={preview} alt="Selected room ready for AI redesign" fill priority className="object-cover" sizes="(max-width:1024px) 100vw, 42vw" />
+          <Image src={preview} alt="Selected room ready for AI redesign" fill priority fetchPriority="high" className="object-cover" sizes="(max-width:1024px) 100vw, 42vw" />
           <div className="absolute inset-x-4 top-4 flex items-center justify-between text-xs font-semibold sm:inset-x-5 sm:top-5">
             <span className="flex items-center gap-2 rounded-full bg-black/58 px-3 py-1.5 text-white backdrop-blur-md"><ImageSquare size={15} weight="bold" /> Before</span>
             <span className="rounded-full bg-[color:var(--surface)]/92 px-3 py-1.5 text-[var(--accent)] backdrop-blur-md">Ready</span>
@@ -326,7 +327,7 @@ export function RoomGenerator({ surface = "home", fixedRoomType, samplePhotos = 
               className={`focus-ring group relative aspect-[16/10] min-w-0 overflow-hidden rounded-lg text-left active:scale-[.98] ${style === item.name ? "ring-1 ring-[var(--accent)] ring-offset-2 ring-offset-[var(--bg)]" : "opacity-[.78] hover:opacity-100"}`}
               aria-pressed={style === item.name}
             >
-              <Image src={item.image} alt={item.alt} fill className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]" sizes="(max-width: 639px) 46vw, (max-width: 1279px) 28vw, 120px" />
+              <Image src={item.thumbnail} alt={item.alt} fill fetchPriority="low" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]" sizes="(max-width: 639px) 46vw, (max-width: 1279px) 28vw, 120px" />
               <span aria-hidden="true" className={`absolute inset-0 bg-gradient-to-t from-black/72 via-black/5 to-transparent transition-colors ${style === item.name ? "bg-[color:var(--accent)]/10" : ""}`} />
               <span className="absolute inset-x-0 bottom-0 px-2.5 pb-2 pt-6 text-[11px] font-semibold leading-tight text-white">{item.name}</span>
               {style === item.name ? <span className="absolute right-2 top-2 grid size-5 place-items-center rounded-full bg-[var(--surface)] text-[var(--accent)] shadow-[0_3px_10px_rgba(0,0,0,.18)]"><Check size={12} weight="bold" /></span> : null}

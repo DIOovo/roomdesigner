@@ -28,7 +28,7 @@ export default function HomePage() {
     <main>
       <StructuredData />
       <section id="generator" className="shell py-8 lg:py-12">
-        <div className="hero-enter mb-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+        <div className="mb-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
           <div>
             <p className="mb-3 text-sm font-semibold tracking-[.01em] text-[var(--accent)]">Photo in. Transformation video out.</p>
             <h1 className="max-w-5xl text-[clamp(2.35rem,4.2vw,4.5rem)] leading-[.98]">
@@ -42,7 +42,7 @@ export default function HomePage() {
             label="Watch a room makeover"
           />
         </div>
-        <div className="hero-enter-delay"><RoomGenerator /></div>
+        <RoomGenerator />
         <p className="mt-3 max-w-4xl text-sm leading-6 text-[var(--muted)]">
           Generate a room design video from your photo. An account and purchased credits are required.
         </p>
